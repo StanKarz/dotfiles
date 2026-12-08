@@ -48,7 +48,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd /Users/stan/Desktop/projects/tui-mission-control && uv run python -m mission_control brief --hook 2>/dev/null || echo '{}'",
+            "command": "command -v mc >/dev/null && mc brief --hook 2>/dev/null || echo '{}'",
             "timeout": 5
           }
         ]
