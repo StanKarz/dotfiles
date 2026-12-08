@@ -1,0 +1,12 @@
+# Ghostty config. Managed in ~/dotfiles/ghostty/config.ghostty and symlinked to
+# ~/.config/ghostty/config.ghostty by install.sh.
+# Reload: Cmd+Shift+, (a few options only apply to new windows).
+# All options: ghostty +show-config --default --docs
+
+# Nerd Font, so starship and lsd/eza icons render.
+font-family = JetBrainsMono Nerd Font
+
+# Left Option acts as Alt, so the shell's Alt bindings work: Alt+C (fzf cd),
+# Alt+B / Alt+F (word back / forward). Right Option still types characters,
+# which matters on a British layout where # is Option+3.
+macos-option-as-alt = left

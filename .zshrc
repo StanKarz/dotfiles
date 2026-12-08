@@ -1,3 +1,13 @@
+# ---------- PATH ----------
+# Homebrew lives in /opt/homebrew on Apple Silicon and /usr/local on Intel;
+# shellenv sets PATH, MANPATH and HOMEBREW_PREFIX for whichever one exists.
+for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  [[ -x $_brew ]] && { eval "$($_brew shellenv)"; break; }
+done
+unset _brew
+# ~/.local/bin holds the native Claude Code install (and uv tools).
+export PATH="$HOME/.local/bin:$PATH"
+
 # ---------- Oh My Zsh ----------
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="robbyrussell"
@@ -9,6 +19,21 @@ plugins=(
   zsh-autosuggestions
   zsh-syntax-highlighting
 )
+
+# Generated completions, cached as autoloadable files: zsh reads one only the
+# first time that command is tab-completed. (eval-ing uv's 570 KB completion
+# script on every startup used to take ~0.25s, half the shell's startup time.)
+# Regenerated when the tool's binary is newer than the cache. Must run before
+# compinit, which Oh My Zsh calls.
+() {
+  local dir=$HOME/.cache/zsh/completions
+  fpath=($dir $fpath)
+  if (( $+commands[uv] )) && [[ ! -s $dir/_uv || $commands[uv] -nt $dir/_uv ]]; then
+    mkdir -p $dir
+    uv generate-shell-completion zsh >| $dir/_uv
+    rm -f ${ZDOTDIR:-$HOME}/.zcompdump*(N)   # make compinit rescan fpath
+  fi
+}
 
 # Source Oh My Zsh (also runs compinit)
 source $ZSH/oh-my-zsh.sh
@@ -52,7 +77,7 @@ setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_FIND_NO_DUPS
 
 # ---------- Prompt ----------
-eval "$(starship init zsh)"
+command -v starship &>/dev/null && eval "$(starship init zsh)"
 
 # ---------- Tools ----------
 # Broot
@@ -64,25 +89,54 @@ eval "$(starship init zsh)"
 # envman
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
 
-# NVM
+# NVM, lazy-loaded. Sourcing nvm.sh costs ~0.5s per shell, so at startup only
+# the default node's bin dir goes on PATH (no fork, no nvm.sh): node, npm, npx
+# and globally installed CLIs work straight away, and nvm itself loads the
+# first time it is run.
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+() {
+  local v= d i
+  [[ -r $NVM_DIR/alias/default ]] && v=$(<$NVM_DIR/alias/default)
+  # Follow alias chains such as lts/* -> lts/krypton -> v24.11.1
+  for i in 1 2 3; do [[ -n $v && -f $NVM_DIR/alias/$v ]] && v=$(<$NVM_DIR/alias/$v); done
+  # Newest installed version matching it (a partial like "22" matches v22.*);
+  # failing that (e.g. the built-in "node" alias), the newest installed at all.
+  d=( $NVM_DIR/versions/node/v${v#v}*(N/nOn) )
+  (( $#d )) || d=( $NVM_DIR/versions/node/v*(N/nOn) )
+  (( $#d )) && path=( $d[1]/bin $path )
+  return 0
+}
+nvm() {
+  unfunction nvm
+  local s  # git install in ~/.nvm, or Homebrew's
+  for s in $NVM_DIR/nvm.sh ${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/opt/nvm/nvm.sh}; do
+    if [[ -s $s ]]; then
+      source $s
+      [[ -s ${s:h}/bash_completion ]] && source ${s:h}/bash_completion
+      break
+    fi
+  done
+  nvm "$@"
+}
 
 #Ruby
-export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
-export PATH="/opt/homebrew/lib/ruby/gems/4.0.0/bin:$PATH"
-
-# uv shell completion
-if command -v uv &> /dev/null; then
-    eval "$(uv generate-shell-completion zsh)"
+if [[ -n $HOMEBREW_PREFIX && -d $HOMEBREW_PREFIX/opt/ruby/bin ]]; then
+  export PATH="$HOMEBREW_PREFIX/opt/ruby/bin:$HOMEBREW_PREFIX/lib/ruby/gems/4.0.0/bin:$PATH"
 fi
 
+
 # zoxide
-eval "$(zoxide init zsh)"
+command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
 
 # fzf (Ctrl+R: fuzzy history, Ctrl+T: fuzzy file picker, Alt+C: fuzzy cd)
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+# fzf >= 0.48 ships its own zsh integration, so the interactive
+# $(brew --prefix)/opt/fzf/install step is no longer needed.
+# (Only with a line editor: in a shell with no terminal, its setopt zle fails.)
+if [[ -o zle ]] && command -v fzf &>/dev/null && fzf --zsh &>/dev/null; then
+  source <(fzf --zsh)
+elif [[ -f ~/.fzf.zsh ]]; then
+  source ~/.fzf.zsh
+fi
 
 # ---------- tmux ----------
 # Auto-start tmux: each new terminal window gets its own independent session.
@@ -96,7 +150,12 @@ if [[ -z "$TMUX" && -z "$SSH_CONNECTION" && "$TERM_PROGRAM" != "vscode" ]] \
 fi
 
 # ---------- Aliases ----------
-alias lt='eza -T --icons'
+# Tree view: eza where it exists; lsd on Intel Macs, where eza has no build
+if command -v eza &>/dev/null; then
+  alias lt='eza -T --icons'
+elif command -v lsd &>/dev/null; then
+  alias lt='lsd --tree'
+fi
 alias ciaclean='git branch --merged origin/main | grep -vE "^\* |^[[:space:]]+(main|develop)$" | xargs -n 1 git branch -d'
 # Keep the Mac from idle-sleeping while a Claude Code session is open (a sleep
 # mid-response kills the stream). -i only blocks idle system sleep: the display
@@ -107,7 +166,13 @@ alias claude='caffeinate -i claude'
 # `mc` is installed as a real command (uv tool install mission-control), so it
 # needs no wrapper — and a real binary inherits $TMUX_PANE, which `mc resume`
 # needs to work out which pane is "the one left of the roster".
-export MC_CONFIG="$HOME/dotfiles/progress.toml"
+# The roster is personal, so it lives in the private repo (cloned to
+# ~/dotfiles/private by bootstrap.sh); older setups keep it in ~/dotfiles.
+if [[ -f $HOME/dotfiles/private/progress.toml ]]; then
+  export MC_CONFIG="$HOME/dotfiles/private/progress.toml"
+else
+  export MC_CONFIG="$HOME/dotfiles/progress.toml"
+fi
 
 # Morning layout: work on the left, mission control on the right.
 # -d keeps focus in the left pane so you can start typing straight away.

@@ -14,8 +14,8 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Ensure ~/.config exists (where starship.toml is symlinked to),
 # ~/.config/git (git's default location for the global ignore file), and
-# ~/.claude/skills (Claude Code's global config lives in ~/.claude)
-mkdir -p "$HOME/.config" "$HOME/.config/git" "$HOME/.claude/skills"
+# ~/.config/ghostty, and ~/.claude/skills (Claude Code's global config lives in ~/.claude)
+mkdir -p "$HOME/.config" "$HOME/.config/git" "$HOME/.config/ghostty" "$HOME/.claude/skills"
 
 # Helper: if a real file (not already a symlink) exists at $1, move it aside
 # with a timestamped .backup suffix. This preserves any local changes you
@@ -41,6 +41,7 @@ backup_if_exists "$HOME/.config/starship.toml"
 backup_if_exists "$HOME/.config/git/ignore"
 backup_if_exists "$HOME/.claude/settings.json"
 backup_if_exists "$HOME/.claude/keybindings.json"
+backup_if_exists "$HOME/.config/ghostty/config.ghostty"
 
 # Create symlinks (-s = symbolic, -f = force overwrite existing symlink)
 ln -sf "$DOTFILES_DIR/.gitconfig"    "$HOME/.gitconfig"
@@ -51,6 +52,7 @@ ln -sf "$DOTFILES_DIR/starship.toml" "$HOME/.config/starship.toml"
 ln -sf "$DOTFILES_DIR/.gitignore_global" "$HOME/.config/git/ignore"
 ln -sf "$DOTFILES_DIR/claude/settings.json"    "$HOME/.claude/settings.json"
 ln -sf "$DOTFILES_DIR/claude/keybindings.json" "$HOME/.claude/keybindings.json"
+ln -sf "$DOTFILES_DIR/ghostty/config.ghostty"  "$HOME/.config/ghostty/config.ghostty"
 
 # The /init-project skill ships with mission control, which links it into
 # ~/.claude/skills itself. Without mc installed yet, say so rather than fail.
@@ -60,13 +62,19 @@ else
     echo "note: mc is not installed, so /init-project was not linked (run mc install-skill later)"
 fi
 
-# CLAUDE.md is gitignored, so a fresh clone will not have it: link it when a
-# copy is present and say so when it is not, rather than failing the install.
-if [[ -f "$DOTFILES_DIR/claude/CLAUDE.md" ]]; then
+# CLAUDE.md is personal, so it is not in this public repo. It lives in the
+# private repo, which bootstrap.sh clones to ./private; older setups keep a
+# gitignored copy at claude/CLAUDE.md. Link whichever exists, and say so when
+# neither does rather than failing the install.
+claude_md=""
+for f in "$DOTFILES_DIR/private/CLAUDE.md" "$DOTFILES_DIR/claude/CLAUDE.md"; do
+    if [[ -f "$f" ]]; then claude_md="$f"; break; fi
+done
+if [[ -n "$claude_md" ]]; then
     backup_if_exists "$HOME/.claude/CLAUDE.md"
-    ln -sf "$DOTFILES_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+    ln -sf "$claude_md" "$HOME/.claude/CLAUDE.md"
 else
-    echo "note: claude/CLAUDE.md not in this clone, so ~/.claude/CLAUDE.md was left alone"
+    echo "note: no CLAUDE.md in private/ or claude/, so ~/.claude/CLAUDE.md was left alone"
 fi
 
 echo "Dotfiles installed successfully!"
