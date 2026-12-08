@@ -14,56 +14,78 @@ My personal dotfiles for macOS, managed as symlinks from `~/dotfiles` into `$HOM
 | `.gitignore_global` | `~/.config/git/ignore` | Global gitignore: OS/editor junk, Python caches |
 | `claude/settings.json` | `~/.claude/settings.json` | Claude Code: permissions, hooks, model |
 | `claude/keybindings.json` | `~/.claude/keybindings.json` | Claude Code: key bindings |
+| `ghostty/config.ghostty` | `~/.config/ghostty/config.ghostty` | Ghostty: font, Option-as-Alt |
+| `Brewfile`      | —                          | Every tool the dotfiles expect (Apple Silicon) |
+| `scripts/install-tools-intel.sh` | —           | The Brewfile's equivalent for Intel Macs       |
+| `bootstrap.sh`  | —                          | New machine, one command (see below)           |
 | `install.sh`    | —                          | Symlink installer (see below)                  |
 
-`~/.claude/CLAUDE.md` is **not** in this repo. It is a personal profile rather
-than configuration, and this repo is public, so it is gitignored alongside
-`progress.toml`. `install.sh` links it when a copy is present and skips it
-otherwise; carry it between machines by hand.
+`~/.claude/CLAUDE.md` and mission control's `progress.toml` are **not** in this
+repo: they are personal, and this repo is public. They live in a private repo
+that `bootstrap.sh` clones to `~/dotfiles/private` (gitignored); see
+[Private files](#private-files).
 
 ## Quick start (new machine)
 
 ```bash
-# 1. Install Homebrew (if not already installed)
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-# 2. Install all required tools
-brew install git zsh tmux starship zoxide broot fzf nvm uv eza
-$(brew --prefix)/opt/fzf/install   # sets up fzf keybindings (interactive — answer y to all three prompts)
-
-# 3. Install Oh My Zsh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-# 4. Install Oh My Zsh custom plugins
-git clone https://github.com/zsh-users/zsh-autosuggestions \
-  ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git \
-  ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-
-# 5. Install Tmux Plugin Manager (TPM)
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-
-# 6. Clone this repo and run installer
-git clone <this-repo-url> ~/dotfiles
-cd ~/dotfiles
-chmod +x install.sh
-./install.sh
-
-# 7. Open a new shell, then start tmux and install plugins
-tmux
-# Inside tmux, press: Ctrl+B then I (capital i) to install plugins
+git clone https://github.com/StanKarz/dotfiles ~/dotfiles && ~/dotfiles/bootstrap.sh
 ```
 
-You'll also want a **Nerd Font** for the starship prompt icons to render correctly. Install one with:
+That is the whole setup, and it is safe to re-run (re-running also updates the
+Intel tools). In order, it:
+
+1. Checks for the Xcode Command Line Tools and starts their installer if missing.
+2. Installs packages: **Apple Silicon** gets Homebrew and `brew bundle` with the
+   `Brewfile`. **Intel** runs `scripts/install-tools-intel.sh` (see
+   [Intel Macs](#intel-macs)).
+3. Installs Claude Code, Oh My Zsh (unattended, keeping our `.zshrc`), the
+   autosuggestions and syntax-highlighting plugins, and TPM.
+4. Installs the latest LTS node through nvm, and mission control (`mc`) with `uv tool install`.
+5. Clones the private repo into `~/dotfiles/private` if `gh` is logged in.
+6. Runs `install.sh` for the symlinks, then installs the tmux plugins headless.
+7. Lists whatever is left, typically:
 
 ```bash
-brew install --cask font-jetbrains-mono-nerd-font
+gh auth login        # GitHub.com → HTTPS → authenticate Git: Yes → web browser
+~/dotfiles/bootstrap.sh   # again, to pull the private repo now that gh is logged in
 ```
 
-Then set it as your terminal font in Ghostty (`~/.config/ghostty/config`):
+Then open a new Ghostty window. The Nerd Font and Ghostty config come with it.
 
-```
-font-family = JetBrainsMono Nerd Font
+### Intel Macs
+
+Homebrew's installer now stops on Intel Macs (*"Homebrew on macOS is only
+supported on Apple Silicon processors!"*), so `scripts/install-tools-intel.sh`
+installs the same tools from each project's own releases into `~/.local/bin`,
+with no sudo. It checks the SHA-256 where the project publishes one (gh, fzf,
+git-lfs, starship, uv) and records each installed release tag in
+`~/.local/share/dotfiles-tools`, so re-running it updates only what changed
+(`FORCE=1` reinstalls everything). Differences from the Brewfile:
+
+| Tool  | On Intel                                                           |
+| ----- | ------------------------------------------------------------------ |
+| eza   | No macOS builds published; `lsd` stands in, and `lt` uses either   |
+| broot | macOS builds are Apple Silicon only; skipped                       |
+| tmux  | Source only; built against a static libevent (a few minutes)       |
+| nvm   | Git checkout in `~/.nvm` at the latest release tag                 |
+
+### Private files
+
+`CLAUDE.md` (Claude Code's global profile) and `progress.toml` (mission
+control's roster) are kept in a private repo, `StanKarz/dotfiles-private`
+(override with `DOTFILES_PRIVATE_REPO`). `bootstrap.sh` clones it to
+`~/dotfiles/private`, `install.sh` links `private/CLAUDE.md`, and `.zshrc` points
+`MC_CONFIG` at `private/progress.toml`. A machine that still keeps them in the
+old places (`claude/CLAUDE.md`, `progress.toml`) keeps working.
+
+One-time setup, on the machine that has the files:
+
+```bash
+cd ~/dotfiles && mkdir -p private
+mv claude/CLAUDE.md progress.toml private/
+cd private && git init -q && git add . && git commit -qm "Private dotfiles"
+gh repo create dotfiles-private --private --source . --push
+cd .. && ./install.sh && exec zsh
 ```
 
 ## What `install.sh` does
@@ -71,10 +93,11 @@ font-family = JetBrainsMono Nerd Font
 The script is safe to re-run. It:
 
 1. Verifies `~/dotfiles` exists, exits early if not.
-2. Creates `~/.config/` and `~/.claude/skills/` if missing.
+2. Creates `~/.config/`, `~/.config/git/`, `~/.config/ghostty/` and `~/.claude/skills/` if missing.
 3. For each target file (`.zshrc`, `.gitconfig`, etc.), if a **real file** exists there (not already a symlink), it's moved aside to `<file>.backup.<timestamp>` so nothing is silently overwritten.
 4. Creates symlinks pointing each target to the corresponding file in `~/dotfiles`.
-5. Runs `mc install-skill` if [mission control](https://github.com/StanKarz/mission-control)
+5. Links `~/.claude/CLAUDE.md` to `private/CLAUDE.md` (or the older `claude/CLAUDE.md`) when either exists.
+6. Runs `mc install-skill` if [mission control](https://github.com/StanKarz/mission-control)
    is installed, which links its `/init-project` skill into `~/.claude/skills/`.
    The skill lives in that repo, next to the code it describes.
 
@@ -186,7 +209,7 @@ Full reference: [https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/git](htt
 
 | Command                             | What it does                                                  |
 | ----------------------------------- | ------------------------------------------------------------- |
-| `lt`                              | `eza -T --icons` — directory tree view with file icons     |
+| `lt`                              | `eza -T --icons` (or `lsd --tree` on Intel) — directory tree view with file icons |
 | `ciaclean`                        | Delete all local branches already merged into `origin/main` |
 | `git config user.email "x@y.com"` | Set per-repo email (override global)                          |
 

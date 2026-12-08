@@ -11,3 +11,6 @@ progress.toml
 # what I'm working towards), and this repo is public. Kept on disk and
 # symlinked by install.sh, never committed.
 claude/CLAUDE.md
+
+# The private repo (CLAUDE.md, progress.toml), cloned here by bootstrap.sh.
+private/
