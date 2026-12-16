@@ -15,6 +15,7 @@ My personal dotfiles for macOS, managed as symlinks from `~/dotfiles` into `$HOM
 | `claude/settings.json` | `~/.claude/settings.json` | Claude Code: permissions, hooks, model |
 | `claude/keybindings.json` | `~/.claude/keybindings.json` | Claude Code: key bindings |
 | `ghostty/config.ghostty` | `~/.config/ghostty/config.ghostty` | Ghostty: font, Option-as-Alt |
+| `templates/project/` | — (copy per project)   | Starter CLAUDE.md, rules and commands for new Python/ML projects |
 | `Brewfile`      | —                          | Every tool the dotfiles expect (Apple Silicon) |
 | `scripts/install-tools-intel.sh` | —           | The Brewfile's equivalent for Intel Macs       |
 | `bootstrap.sh`  | —                          | New machine, one command (see below)           |
