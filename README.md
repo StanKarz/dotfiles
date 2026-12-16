@@ -72,13 +72,16 @@ git-lfs, starship, uv) and records each installed release tag in
 ### Private files
 
 `CLAUDE.md` (Claude Code's global profile) and `progress.toml` (mission
-control's roster) are kept in a private repo, `StanKarz/dotfiles-private`
+control's roster) are kept in a private repo,
+[`StanKarz/dotfiles-private`](https://github.com/StanKarz/dotfiles-private)
 (override with `DOTFILES_PRIVATE_REPO`). `bootstrap.sh` clones it to
 `~/dotfiles/private`, `install.sh` links `private/CLAUDE.md`, and `.zshrc` points
 `MC_CONFIG` at `private/progress.toml`. A machine that still keeps them in the
-old places (`claude/CLAUDE.md`, `progress.toml`) keeps working.
+old places (`claude/CLAUDE.md`, `progress.toml`) keeps working. See that repo's
+README for what it holds and how to update it.
 
-One-time setup, on the machine that has the files:
+The private repo was created in Dec 2026. Here's the one-time setup that made it,
+in case it ever has to be done again from scratch:
 
 ```bash
 cd ~/dotfiles && mkdir -p private
