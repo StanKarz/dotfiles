@@ -15,6 +15,7 @@ My personal dotfiles for macOS, managed as symlinks from `~/dotfiles` into `$HOM
 | `claude/settings.json` | `~/.claude/settings.json` | Claude Code: permissions, hooks, model |
 | `claude/keybindings.json` | `~/.claude/keybindings.json` | Claude Code: key bindings |
 | `ghostty/config.ghostty` | `~/.config/ghostty/config.ghostty` | Ghostty: font, Option-as-Alt |
+| `rex/init.lua` | `~/.config/rex/init.lua` | Rex: tmux-style pane keys |
 | `templates/project/` | — (copy per project)   | Starter CLAUDE.md, rules and commands for new Python/ML projects |
 | `Brewfile`      | —                          | Every tool the dotfiles expect (Apple Silicon) |
 | `scripts/install-tools-intel.sh` | —           | The Brewfile's equivalent for Intel Macs       |
@@ -97,7 +98,7 @@ cd .. && ./install.sh && exec zsh
 The script is safe to re-run. It:
 
 1. Verifies `~/dotfiles` exists, exits early if not.
-2. Creates `~/.config/`, `~/.config/git/`, `~/.config/ghostty/` and `~/.claude/skills/` if missing.
+2. Creates `~/.config/`, `~/.config/git/`, `~/.config/ghostty/`, `~/.config/rex/` and `~/.claude/skills/` if missing.
 3. For each target file (`.zshrc`, `.gitconfig`, etc.), if a **real file** exists there (not already a symlink), it's moved aside to `<file>.backup.<timestamp>` so nothing is silently overwritten.
 4. Creates symlinks pointing each target to the corresponding file in `~/dotfiles`.
 5. Links `~/.claude/CLAUDE.md` to `private/CLAUDE.md` (or the older `claude/CLAUDE.md`) when either exists.

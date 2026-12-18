@@ -14,8 +14,8 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Ensure ~/.config exists (where starship.toml is symlinked to),
 # ~/.config/git (git's default location for the global ignore file), and
-# ~/.config/ghostty, and ~/.claude/skills (Claude Code's global config lives in ~/.claude)
-mkdir -p "$HOME/.config" "$HOME/.config/git" "$HOME/.config/ghostty" "$HOME/.claude/skills"
+# ~/.config/ghostty, ~/.config/rex, and ~/.claude/skills (Claude Code's global config lives in ~/.claude)
+mkdir -p "$HOME/.config" "$HOME/.config/git" "$HOME/.config/ghostty" "$HOME/.config/rex" "$HOME/.claude/skills"
 
 # Helper: if a real file (not already a symlink) exists at $1, move it aside
 # with a timestamped .backup suffix. This preserves any local changes you
@@ -42,6 +42,7 @@ backup_if_exists "$HOME/.config/git/ignore"
 backup_if_exists "$HOME/.claude/settings.json"
 backup_if_exists "$HOME/.claude/keybindings.json"
 backup_if_exists "$HOME/.config/ghostty/config.ghostty"
+backup_if_exists "$HOME/.config/rex/init.lua"
 
 # Create symlinks (-s = symbolic, -f = force overwrite existing symlink)
 ln -sf "$DOTFILES_DIR/.gitconfig"    "$HOME/.gitconfig"
@@ -53,6 +54,7 @@ ln -sf "$DOTFILES_DIR/.gitignore_global" "$HOME/.config/git/ignore"
 ln -sf "$DOTFILES_DIR/claude/settings.json"    "$HOME/.claude/settings.json"
 ln -sf "$DOTFILES_DIR/claude/keybindings.json" "$HOME/.claude/keybindings.json"
 ln -sf "$DOTFILES_DIR/ghostty/config.ghostty"  "$HOME/.config/ghostty/config.ghostty"
+ln -sf "$DOTFILES_DIR/rex/init.lua"            "$HOME/.config/rex/init.lua"
 
 # The /init-project skill ships with mission control, which links it into
 # ~/.claude/skills itself. Without mc installed yet, say so rather than fail.
