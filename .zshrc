@@ -140,11 +140,12 @@ fi
 
 # ---------- tmux ----------
 # Auto-start tmux: each new terminal window gets its own independent session.
-# Skips if already inside tmux, over SSH, or in an embedded terminal (VS Code).
+# Skips if already inside tmux, over SSH, in an embedded terminal (VS Code), or
+# in Rex, which is a multiplexer itself and sets REX_BLOCK in every terminal.
 # Not exec'd on purpose: if tmux ever fails to start, you still get a shell,
 # and exiting/detaching tmux drops you back to plain zsh instead of closing
 # the window.
-if [[ -z "$TMUX" && -z "$SSH_CONNECTION" && "$TERM_PROGRAM" != "vscode" ]] \
+if [[ -z "$TMUX" && -z "$SSH_CONNECTION" && "$TERM_PROGRAM" != "vscode" && -z "$REX_BLOCK" ]] \
    && [[ -t 1 ]] && command -v tmux &> /dev/null; then
   tmux new-session
 fi

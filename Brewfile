@@ -20,3 +20,4 @@ brew "uv"
 # Apps & fonts
 cask "font-jetbrains-mono-nerd-font"   # starship / eza icons
 cask "visual-studio-code"              # .gitconfig uses `code --wait` as editor & diff tool
+cask "rex-app"                         # Rex terminal + multiplexer (trial, Dec 2026); also links the `rex` CLI
