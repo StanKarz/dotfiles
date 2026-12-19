@@ -7,7 +7,7 @@ what a single project needs.
 ## Use it
 
 ```bash
-cp -R ~/dotfiles/templates/project/{CLAUDE.md,.claude} /path/to/new-project/
+cp -R ~/dotfiles/templates/project/{CLAUDE.md,.claude,ruff.toml} /path/to/new-project/
 cat ~/dotfiles/templates/project/.gitignore >> /path/to/new-project/.gitignore
 ```
 
@@ -18,12 +18,10 @@ and run `/init-project` so mission control can track it.
 
 | File | Purpose |
 |------|---------|
-| `CLAUDE.md` | Project instructions: commands, architecture, data, domain, gotchas |
+| `CLAUDE.md` | Project instructions: the command that proves it works, data, domain, gotchas |
 | `.claude/settings.json` | Project permissions: uv, ruff, ty, read-only git; blocks pip, curl and secrets |
-| `.claude/rules/code-style.md` | Python style, loaded for `.py` files |
+| `ruff.toml` | Python style: imports, type hints, Google docstrings, no bare `except` |
 | `.claude/rules/sql-conventions.md` | SQL style, loaded for `.sql` files and `src/data/` |
-| `.claude/commands/explore.md` | `/explore <topic>`: scaffold a Marimo exploration notebook |
-| `.claude/commands/profile.md` | `/profile <file>`: shapes, nulls, ranges and leakage risks for a dataset |
 | `.gitignore` | Keeps `CLAUDE.local.md` and `.claude/settings.local.json` out of git |
 
 For code review use the built-in `/code-review`; the old `/review` command was dropped.

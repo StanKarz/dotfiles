@@ -1,0 +1,28 @@
+# Python style, enforced by ruff instead of described in CLAUDE.md.
+# A ruff.toml takes priority over [tool.ruff] in pyproject.toml, so keep one.
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = [
+    "E", "F", "W",  # pycodestyle, pyflakes (E722: no bare except)
+    "I",            # import order
+    "UP",           # modern syntax: X | None, collections.abc
+    "B", "BLE",     # likely bugs, blind except
+    "SIM", "RET",   # early returns, flatter branches
+    "ANN",          # type hints
+    "D",            # docstrings
+    "C901",         # complexity
+    "PLR0913",      # too many arguments
+]
+ignore = [
+    "ANN202",                        # return types on private functions
+    "D100", "D104", "D105", "D107",  # module, package, magic method and __init__ docstrings
+]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+"tests/**" = ["ANN", "D", "PLR0913"]
+"notebooks/**" = ["ANN", "B018", "D", "E501"]

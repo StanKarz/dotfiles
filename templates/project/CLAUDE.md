@@ -4,27 +4,9 @@
 
 ## Commands
 
-```
-uv run python {{ENTRYPOINT — e.g. main.py, src/app.py}}   # Run entrypoint
-uv run pytest                                              # Run tests
-uv run ruff check .                                        # Lint
-uv run ruff format .                                       # Format
-uv run ty check                                            # Type check
-uv run marimo edit {{NOTEBOOK — e.g. notebooks/eda.py}}    # Open notebook
-{{EXTRA_COMMANDS — e.g. uv run uvicorn src.api:app --reload}}
-```
+{{Only the ones that can't be guessed from pyproject.toml, e.g. `uv run uvicorn src.api:app --reload`}}
 
-## Architecture
-
-* `src/` — {{DESCRIBE — e.g. core pipeline code}}
-* `src/models/` — {{DESCRIBE — e.g. XGBoost training, evaluation, serialisation}}
-* `src/features/` — {{DESCRIBE — e.g. feature engineering and transformations}}
-* `src/data/` — {{DESCRIBE — e.g. data loading, validation, SQL queries}}
-* `src/utils/` — shared helpers
-* `notebooks/` — Marimo notebooks for exploration and reporting
-* `tests/` — mirrors `src/` structure
-* `configs/` — {{DESCRIBE — e.g. YAML experiment configs, model hyperparameters}}
-  {{EXTRA_DIRS — e.g. - `src/api/` — FastAPI endpoints for serving predictions}}
+Proof it works: `{{ONE_COMMAND — e.g. uv run pytest, or the eval that prints the headline number}}`
 
 ## Data
 
@@ -40,15 +22,7 @@ e.g. "We predict fraudulent transactions within 50ms. Precision matters more tha
 recall — false positives block legitimate customers. The model runs behind a
 FastAPI endpoint called by the payments service."}}
 
-## Key libraries
-
-{{LIST — e.g.
-
-* XGBoost via scikit-learn API for the main model
-* MLflow for experiment tracking (server at http://mlflow.internal:5000)
-* FastAPI for the prediction API
-* Great Expectations for data validation
-  }}
+Flag any column that could leak the target before modelling with it.
 
 ## Project-specific conventions
 
