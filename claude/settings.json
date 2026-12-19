@@ -20,6 +20,19 @@
       "Bash(ruff *)",
       "Bash(ty check *)"
     ],
+    "ask": [
+      "Bash(git reset --hard *)",
+      "Bash(git reset * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git -C * reset *--hard*)",
+      "Bash(git -C * clean *)",
+      "Bash(git -C * push *--force*)",
+      "Bash(git -C * push * -f*)"
+    ],
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.*)",
@@ -69,7 +82,8 @@
   },
   "tui": "fullscreen",
   "agentPushNotifEnabled": true,
-  "cleanupPeriodDays": 3650,
+  "remoteControlAtStartup": true,
+  "cleanupPeriodDays": 60,
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "high"

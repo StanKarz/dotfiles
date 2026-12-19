@@ -79,4 +79,10 @@ else
     echo "note: no CLAUDE.md in private/ or claude/, so ~/.claude/CLAUDE.md was left alone"
 fi
 
+# Without cleanupPeriodDays, Claude Code deletes transcripts after 30 days. A
+# restore lost the setting once, so check that it is still there.
+if ! grep -Eq '"cleanupPeriodDays": *60,?$' "$HOME/.claude/settings.json"; then
+    echo "warning: cleanupPeriodDays is not 60 in ~/.claude/settings.json, so old transcripts may be deleted early"
+fi
+
 echo "Dotfiles installed successfully!"
