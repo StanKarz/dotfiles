@@ -12,6 +12,7 @@ brew "zoxide"
 brew "broot"
 brew "fzf"
 brew "eza"
+brew "poppler"     # pdftoppm: lets Claude Code read PDF pages
 
 # Languages / runtimes
 brew "nvm"

@@ -16,9 +16,10 @@ My personal dotfiles for macOS, managed as symlinks from `~/dotfiles` into `$HOM
 | `claude/keybindings.json` | `~/.claude/keybindings.json` | Claude Code: key bindings |
 | `ghostty/config.ghostty` | `~/.config/ghostty/config.ghostty` | Ghostty: font, Option-as-Alt |
 | `rex/init.lua` | `~/.config/rex/init.lua` | Rex: tmux-style pane keys |
-| `templates/project/` | — (copy per project)   | Starter CLAUDE.md, rules and commands for new Python/ML projects |
+| `templates/project/` | — (copy per project)   | Starter CLAUDE.md, permissions, SQL rules and ruff config for new Python/ML projects |
 | `Brewfile`      | —                          | Every tool the dotfiles expect (Apple Silicon) |
 | `scripts/install-tools-intel.sh` | —           | The Brewfile's equivalent for Intel Macs       |
+| `scripts/check-writing.sh` | —                  | Flags stock AI phrases and US spellings in a draft |
 | `bootstrap.sh`  | —                          | New machine, one command (see below)           |
 | `install.sh`    | —                          | Symlink installer (see below)                  |
 
