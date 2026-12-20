@@ -12,6 +12,7 @@ brew "zoxide"
 brew "broot"
 brew "fzf"
 brew "eza"
+brew "rsync"       # Backup Helper (kindle-sync/pi): the built-in one mishandles deletions
 brew "poppler"     # pdftoppm: lets Claude Code read PDF pages
 
 # Languages / runtimes
