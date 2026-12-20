@@ -14,7 +14,8 @@ rex.bind("ctrl+shift+up", "pane.focus", { direction = "up" })
 rex.bind("ctrl+shift+down", "pane.focus", { direction = "down" })
 
 -- Project picker: lists mission control's projects and opens the chosen one in
--- a new tab. mc's own launcher needs tmux, so inside Rex this does that half.
+-- a session of its own, or goes back to that session if it's already open.
+-- mc's own launcher needs tmux, so inside Rex this does that half.
 local function exists(dir)
   local handle = io.open(dir)
   if handle then handle:close() end
@@ -60,21 +61,51 @@ local function projects()
   return items
 end
 
+-- Claude may rename a session after its task, so the sessions opened here are
+-- remembered as well. A config reload clears this, and the name is used instead.
+local opened = {}
+
+local function find_session(name, dir)
+  local list, err = rex.call("session.list")
+  if list == nil then error(err, 0) end
+  local remembered
+  for _, s in ipairs(list.sessions or {}) do
+    if s.label == name then return s.session_id end
+    if s.session_id == opened[dir] then remembered = s.session_id end
+  end
+  return remembered
+end
+
+local function create_session(name, dir)
+  local created, err = rex.call("session.create", {
+    label = name,
+    initial_windows = { {
+      layout = rex.layout.block{
+        flavor  = "com.superlogical.terminal.shell",
+        options = { cwd = dir },
+      },
+    } },
+  })
+  if created == nil then error(err, 0) end
+  return created.session_id
+end
+
 rex.action{
   name  = "open_project",
   title = "Open Project…",
   keywords = "mission control mc",
   run   = function()
+    local items = projects()
     local dir = rex.ui.pick{
-      title = "Open project", placeholder = "Filter projects", items = projects(),
+      title = "Open project", placeholder = "Filter projects", items = items,
     }
     if dir == nil then return end
-    rex.session.new_window{
-      layout = rex.layout.block{
-        flavor  = "com.superlogical.terminal.shell",
-        options = { cwd = dir },
-      },
-    }
+    local name
+    for _, item in ipairs(items) do
+      if item.id == dir then name = item.title end
+    end
+    opened[dir] = find_session(name, dir) or create_session(name, dir)
+    rex.client.queue("session.select", { session_id = opened[dir] })
   end,
 }
 
