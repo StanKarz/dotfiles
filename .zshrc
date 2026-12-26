@@ -161,7 +161,18 @@ alias ciaclean='git branch --merged origin/main | grep -vE "^\* |^[[:space:]]+(m
 # Keep the Mac from idle-sleeping while a Claude Code session is open (a sleep
 # mid-response kills the stream). -i only blocks idle system sleep: the display
 # still sleeps and the screen still locks. Lid-close sleep is not prevented.
-alias claude='caffeinate -i claude'
+# Claude never saves folder trust for $HOME, so it asks on every launch there.
+# Starting or resuming a session from $HOME runs in ~/Desktop instead, where the
+# answer is saved, with ~/dotfiles added for config work. Other commands run in
+# place, so relative paths still work. `command claude -r` finds older sessions
+# that were started in $HOME.
+function claude {
+  if [[ $PWD == $HOME && ( $# -eq 0 || $1 == (-c|--continue|-r|--resume) ) ]]; then
+    (cd "$HOME/Desktop" && caffeinate -i claude --add-dir "$HOME/dotfiles" "$@")
+  else
+    caffeinate -i claude "$@"
+  fi
+}
 
 # ---------- mission control ----------
 # `mc` is installed as a real command (uv tool install mission-control), so it
